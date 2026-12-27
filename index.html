@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b5c8c">
 <script>
 // an old copy kept by the browser moves to the newest one by itself
-const VER='1798372323';fetch('data/ver.json?'+Date.now()).then(r=>r.json()).then(x=>{if(x.v!==VER&&new URLSearchParams(location.search).get('v')!==x.v)location.replace('?v='+x.v)}).catch(()=>{});
+const VER='1798372485';fetch('data/ver.json?'+Date.now()).then(r=>r.json()).then(x=>{if(x.v!==VER&&new URLSearchParams(location.search).get('v')!==x.v)location.replace('?v='+x.v)}).catch(()=>{});
 // public copy: the game, the show and the voices are plain files in data/. A running game is read again every 20 seconds
 window.claude={use:async()=>({doc:n=>({onSnapshot:(f,bad)=>{let on=true,last='';const id=n.replace('live/',''),go=()=>fetch('data/'+id+'.json'+(id==='game'?'?'+Date.now():'')).then(r=>r.ok?r.text():Promise.reject(r.status)).then(x=>{if(!on)return;let d=null;if(x!==last){last=x;d=JSON.parse(x);f({exists:true,data:()=>JSON.parse(last)})}else d=JSON.parse(x);if(id==='game'&&!(d.meta&&d.meta.result))setTimeout(go,20000)}).catch(e=>{if(!on)return;if(id==='game')setTimeout(go,20000);else if(bad)bad(e);else f({exists:false,data:()=>({})})});go();return()=>{on=false}}})})};
 </script>
@@ -55,7 +55,7 @@ input[type=range]{width:100%;height:44px;margin:4px 0 0;accent-color:var(--hot);
 <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
 <script>(async()=>{
 const WT=document.getElementById('wait'),LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}},TVP={id:'latest',L:[],on:false},dbp=(window.claude&&claude.use?claude.use('db'):Promise.resolve(null)).then(async db=>{if(!db||window.__direct)return db;
- const one=n=>new Promise(r=>{let u,ok=0;const go=x=>{if(ok)return;ok=1;setTimeout(()=>u&&u(),0);r(x)};u=db.doc('live/'+n).onSnapshot(q=>go(q.exists?q.data():null),()=>go(null));setTimeout(()=>go(null),12000)}),[g,c]=await Promise.all([one('game'),one('classics')]),m=g&&g.meta||{},run=x=>!!x&&!x.result&&(x.soon||x.pre||Date.now()-(x.sent||0)<24e5),L=c&&c.L||[];TVP.L=L;TVP.on=run(m);
+ const one=n=>new Promise(r=>{let u,ok=0;const go=x=>{if(ok)return;ok=1;setTimeout(()=>u&&u(),0);r(x)};u=db.doc('live/'+n).onSnapshot(q=>go(q.exists?q.data():null),()=>go(null));setTimeout(()=>go(null),12000)}),[g,c]=await Promise.all([one('game'),one('classics')]),m=g&&g.meta||{},run=x=>!!x&&!!x.result&&!!x.pace&&Date.now()-(x.sent||0)<216e5&&(+LS('pos2-'+x.gid)||0)<(x.balls||0)-1||!!x&&!x.result&&(x.soon||x.pre||Date.now()-(x.sent||0)<24e5),L=c&&c.L||[];TVP.L=L;TVP.on=run(m);
  if(c&&c.rev&&LS('tv-rev')!==c.rev){LS('tv-rev',c.rev);LS('tv-pick',null)}
  let want=LS('tv-pick'),busy=want&&L.some(x=>x.id===want);const used=(LS('tv-used')||'').split(','),pick=()=>{const C0=L.filter(x=>!x.keep),free=C0.filter(x=>!used.includes(x.id)),P=free.length?free:C0;if(!free.length)LS('tv-used',null);const f=c.first&&!used.includes(c.first)?c.first:P[Math.floor(Math.random()*P.length)].id;LS('tv-pick',f);LS('tv-used',[...used.filter(Boolean),f].slice(-200).join(','));return f};
  if(TVP.on&&LS('tv-live')!==String(m.gid)){LS('tv-live',String(m.gid));LS('tv-pick',null);want=null;busy=false}
